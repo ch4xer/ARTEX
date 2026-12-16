@@ -188,6 +188,9 @@ export function scopeAddTarget(
   rows: TaskScopeRow[] = [],
   taskId?: string,
 ): { kind: TaskScopeRow["kind"]; value: string } {
+  if ((kind === "root_domain" || kind === "subdomain") && parseScopeNetwork(value)) {
+    return { kind: value.includes("/") ? "cidr" : "ip", value: value.trim() };
+  }
   if (kind !== "ip" && kind !== "cidr") return { kind, value };
   const v = value.trim();
   const target = valueHostTarget(v);

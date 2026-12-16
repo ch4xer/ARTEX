@@ -2,6 +2,16 @@ package db
 
 import "testing"
 
+func TestDomainScopeRejectsAddressOrCIDR(t *testing.T) {
+	for _, kind := range []string{"root_domain", "subdomain"} {
+		for _, value := range []string{"192.168.10.30/16", "192.168.10.30", "2001:db8::1"} {
+			if _, err := (&AssetStore{}).addScopeInternal(1, kind, value, "", "manual", true); err == nil {
+				t.Errorf("%s was accepted as %s", value, kind)
+			}
+		}
+	}
+}
+
 func TestCoverageEnabledWithoutTask(t *testing.T) {
 	on, err := (&AssetStore{}).CoverageEnabled(0)
 	if err != nil || !on {

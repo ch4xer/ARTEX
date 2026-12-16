@@ -208,6 +208,9 @@ func (s *AssetStore) addScopeInternal(taskID int64, kind, value, reason, source 
 	if value == "" {
 		return ts, fmt.Errorf("value must not be empty")
 	}
+	if (kind == "root_domain" || kind == "subdomain") && (strings.Contains(value, "/") || net.ParseIP(stripHostPort(value)) != nil) {
+		return ts, fmt.Errorf("invalid domain scope %q: select IP or CIDR for an address or network", value)
+	}
 	switch kind {
 	case "company":
 		if s.company == nil {

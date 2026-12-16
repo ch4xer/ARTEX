@@ -460,6 +460,18 @@ test("an IPv6 /32 network is not a host mask and denied coverage does not alias 
   );
 });
 
+test("a CIDR typed with the default domain kind is submitted as CIDR", () => {
+  assert.deepEqual(scopeAddTarget("root_domain", "192.168.10.30/16"), {
+    kind: "cidr",
+    value: "192.168.10.30/16",
+  });
+});
+
+test("an IP typed with a domain kind is submitted as IP", () => {
+  assert.deepEqual(scopeAddTarget("root_domain", "192.168.10.30"), { kind: "ip", value: "192.168.10.30" });
+  assert.deepEqual(scopeAddTarget("subdomain", "2001:db8::1"), { kind: "ip", value: "2001:db8::1" });
+});
+
 test("a cidr host prefix is approved as a bare ip", () => {
   assert.deepEqual(scopeApprovalTarget(row({ kind: "cidr", net: "203.0.113.7/32" })), {
     kind: "ip",
